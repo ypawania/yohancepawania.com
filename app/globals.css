@@ -55,13 +55,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .page-intro { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .project-card { display: flex; min-width: 0; aspect-ratio: 1; flex-direction: column; overflow: hidden; background: var(--card); text-decoration: none; }
-.project-card:hover .project-action { text-decoration-color: var(--foreground); }
 .project-image, .project-detail-image { display: flex; align-items: center; justify-content: center; background: var(--placeholder); color: #858585; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-.project-image { height: 60%; }
+.project-image { height: 60%; transition: background-color 180ms ease, color 180ms ease; }
+.project-image span { transition: transform 180ms ease; }
 .project-copy { display: flex; height: 40%; flex-direction: column; justify-content: center; gap: 8px; padding: 13px 17px; }
-.project-copy h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.project-copy h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 180ms ease; }
 .project-copy p { margin: 0; color: #5b5b5b; font-size: 12px; line-height: 1.4; }
 .project-action { align-self: flex-start; color: #555; font-size: 11px; text-decoration: underline; text-decoration-color: #999; text-underline-offset: 3px; }
+.project-card:is(:hover, :focus-visible) .project-image { background: #e3e3e3; color: #626262; }
+.project-card:is(:hover, :focus-visible) .project-image span { transform: translateY(-2px); }
+.project-card:is(:hover, :focus-visible) .project-copy h2,
+.project-card:is(:hover, :focus-visible) .project-action { text-decoration-color: var(--foreground); }
 .writing-empty { margin: 34px 0 0; color: var(--muted); font-size: 14px; }
 .project-detail-image { width: 100%; aspect-ratio: 16 / 9; margin: 30px 0; }
 .back-link { display: inline-block; margin-bottom: 28px; color: var(--muted); font-size: 12px; text-decoration: none; }
@@ -79,4 +83,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 @media (max-width: 400px) {
   .site-header { flex-direction: column; gap: 12px; }
   .site-nav { gap: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-image, .project-image span, .project-copy h2 { transition: none; }
 }

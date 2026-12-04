@@ -20,7 +20,7 @@ export default function ProjectsPage() {
         <div className="project-grid">
           {projects.map((project) => (
             <Link className="project-card" href={`/projects/${project.slug}`} key={project.slug} aria-label={`View ${project.title}`}>
-              <div className="project-image" aria-hidden="true">image later</div>
+              <div className="project-image" aria-hidden="true"><span>image later</span></div>
               <div className="project-copy">
                 <h2>{project.title}</h2>
                 <p>{project.description}</p>
