@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
-import CommandPalette from "./components/command-palette";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/geist-latin.woff2",
-  variable: "--font-geist-sans",
-  display: "swap",
-});
-
-const geistMono = localFont({
-  src: "./fonts/geist-mono-latin.woff2",
-  variable: "--font-geist-mono",
+const dmSans = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
+  variable: "--font-dm-sans",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -21,14 +14,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://yohancepawania.com"),
   title: "Yohance Pawania",
   description:
-    "Yohance Pawania is a computer science student interested in embedded software, electronics, robotics, and low-level computing.",
+    "Yohance Pawania is a computer science student at the University of Waterloo interested in inference, GPUs, and embedded systems.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "Yohance Pawania",
     description:
-      "Computer science student building embedded software, electronics, robotics, and hardware/software projects.",
+      "Computer science at Waterloo. Interested in inference, GPUs, and embedded systems.",
     url: "https://yohancepawania.com",
     siteName: "Yohance Pawania",
     type: "website",
@@ -37,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Yohance Pawania",
     description:
-      "Computer science student building embedded software, electronics, robotics, and hardware/software projects.",
+      "Computer science at Waterloo. Interested in inference, GPUs, and embedded systems.",
   },
   icons: {
     icon: "/icon.svg",
@@ -52,25 +45,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full">
-        <Script id="theme-init" strategy="beforeInteractive">
-          {`
-            (() => {
-              const storedTheme = localStorage.getItem("site-theme");
-              const theme = storedTheme === "light" || storedTheme === "dark" || storedTheme === "catppuccin"
-                ? storedTheme
-                : "dark";
-              document.documentElement.dataset.theme = theme;
-            })();
-          `}
-        </Script>
+    <html lang="en" className={dmSans.variable}>
+      <body>
         {children}
-        <CommandPalette repoUrl="https://github.com/ypawania/yohancepawania.com" />
         <Analytics />
       </body>
     </html>

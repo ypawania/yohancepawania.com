@@ -20,6 +20,9 @@
 # production
 /build
 
+# local design previews
+/work/
+
 # misc
 .DS_Store
 *.pem

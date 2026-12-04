@@ -1,26 +1,10 @@
-import React from "react";
+import type { ReactNode } from "react";
 
 type TextLinkProps = {
   href: string;
-  children: React.ReactNode;
-  target?: string;
-  rel?: string;
+  children: ReactNode;
 };
 
-export default function TextLink({
-  href,
-  children,
-  target = "_blank",
-  rel = "noopener noreferrer",
-}: TextLinkProps) {
-  return (
-    <a
-      href={href}
-      target={target}
-      rel={rel}
-      className="text-link"
-    >
-      {children}
-    </a>
-  );
+export default function TextLink({ href, children }: TextLinkProps) {
+  return <a className="inline-link" href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
