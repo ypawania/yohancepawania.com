@@ -1,10 +1,12 @@
+import CopyEmailLink from "./copy-email-link";
+
 const webringUrl = "https://cs.uwatering.com/#https://yohancepawania.com";
 
 export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-links">
-        <a href="mailto:ypawania@gmail.com">email</a>
+        <CopyEmailLink />
         <a href="https://github.com/ypawania" target="_blank" rel="noopener noreferrer">github</a>
         <a href="https://www.linkedin.com/in/yohance-pawania-30aa902a4/" target="_blank" rel="noopener noreferrer">linkedin</a>
         <a href="https://x.com/ypawania_" target="_blank" rel="noopener noreferrer">twitter</a>
