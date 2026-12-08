@@ -11,7 +11,7 @@ export default function Home() {
           <h2 id="currently-title">currently</h2>
           <div className="section-lines">
             <p>cs @ uwaterloo.</p>
-            <p>interested in inference, gpus and embedded systems.</p>
+            <p>interested in inference, embedded systems and code that runs close to the hardware.</p>
           </div>
         </section>
 

@@ -14,14 +14,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://yohancepawania.com"),
   title: "Yohance Pawania",
   description:
-    "Yohance Pawania is a computer science student at the University of Waterloo interested in inference, GPUs, and embedded systems.",
+    "Yohance Pawania is a computer science student at the University of Waterloo interested in inference, embedded systems and code that runs close to the hardware.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "Yohance Pawania",
     description:
-      "Computer science at Waterloo. Interested in inference, GPUs, and embedded systems.",
+      "Computer science at Waterloo. Interested in inference, embedded systems and code that runs close to the hardware.",
     url: "https://yohancepawania.com",
     siteName: "Yohance Pawania",
     type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Yohance Pawania",
     description:
-      "Computer science at Waterloo. Interested in inference, GPUs, and embedded systems.",
+      "Computer science at Waterloo. Interested in inference, embedded systems and code that runs close to the hardware.",
   },
   icons: {
     icon: "/icon.svg",
