@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import SiteFooter from "../../components/site-footer";
 import SiteHeader from "../../components/site-header";
 import { projects } from "../projects";
+import TransformerWriteUp from "../transformer/write-up";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
 
@@ -27,15 +28,22 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
 
+  const isTransformer = slug === "transformer-linear-algebra";
+
   return (
-    <div className="site-shell">
+    <div className={isTransformer ? "site-shell transformer-shell" : "site-shell"}>
       <SiteHeader current="projects" />
       <main className="page-content">
         <Link className="back-link" href="/projects">← all projects</Link>
-        <h1 className="page-title">{project.title}</h1>
-        <p className="page-intro">{project.description}</p>
-        <div className="project-detail-image" role="img" aria-label={`Image placeholder for ${project.title}`}>image later</div>
-        <p className="writing-empty">Writeup coming soon.</p>
+        <header className={isTransformer ? "transformer-heading" : undefined}>
+          <h1 className="page-title">{project.title}</h1>
+          <p className="page-intro">{project.description}</p>
+        </header>
+        {isTransformer ? (
+          <TransformerWriteUp />
+        ) : (
+          <p className="writing-empty">Writeup coming soon.</p>
+        )}
       </main>
       <SiteFooter />
     </div>
