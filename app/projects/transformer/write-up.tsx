@@ -4,65 +4,49 @@ import Markdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import Walkthrough from "./walkthrough";
-import WriteUpMedia, { InlineCode, type Media } from "./write-up-media";
+import { CacheComparison, InferenceOverview } from "./inference-figures";
+import WriteUpMedia from "./write-up-media";
 import "./write-up.css";
 
-type Block = string | Media | { kind: "code"; code: string };
+const figureMarkers = /^(\{\{(?:overview|cache-comparison)\}\})$/m;
+
+function headingId(title: string) {
+  return title.toLowerCase().replaceAll("ï", "i").replace(/[^a-z0-9]+/g, "-");
+}
+
+function ArticleMarkdown({ children }: { children: string }) {
+  return (
+    <Markdown
+      remarkPlugins={[remarkMath]}
+      rehypePlugins={[rehypeKatex]}
+      components={{
+        h3: ({ children }) => <h2 id={headingId(String(children))}>{children}</h2>,
+        p: ({ node, children }) => {
+          const child = node?.children[0];
+          if (node?.children.length === 1 && child?.type === "element" && child.tagName === "img") {
+            const { src, alt } = child.properties;
+            if (typeof src === "string") return <WriteUpMedia src={src} label={typeof alt === "string" ? alt : ""} />;
+          }
+          return <p>{children}</p>;
+        },
+        pre: ({ children }) => <pre tabIndex={0} aria-label="Code example">{children}</pre>,
+      }}
+    >
+      {children}
+    </Markdown>
+  );
+}
 
 export default async function TransformerWriteUp() {
-  const article = await readFile(path.join(process.cwd(), "app/projects/transformer/write-up.md"), "utf8");
-  const media: Media[] = [];
-  const sections = article.trim().split(/^### /m).filter(Boolean).map((section) => {
-    const newline = section.indexOf("\n");
-    const title = section.slice(0, newline);
-    const id = title.toLowerCase().replaceAll("ï", "i").replace(/[^a-z0-9]+/g, "-");
-    const markdown = section.slice(newline).trim();
-    const blocks: Block[] = [];
-    let offset = 0;
-
-    for (const match of markdown.matchAll(/^!\[([^\]]+)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$|^\{\{(overview|cache-comparison)\}\}$/gm)) {
-      const before = markdown.slice(offset, match.index).trim();
-      if (before) blocks.push(before);
-
-      if (match[3] !== undefined) {
-        blocks.push({ kind: "code", code: match[3] });
-      } else {
-        const mediaId = `media-${media.length + 1}`;
-        const item: Media = match[4] === "overview"
-          ? { id: mediaId, kind: "overview" }
-          : match[4] === "cache-comparison"
-            ? { id: mediaId, kind: "cache-comparison", activationId: id }
-            : { id: mediaId, kind: "diagram", label: match[1], src: match[2] };
-        blocks.push(item);
-        media.push(item);
-      }
-      offset = match.index + match[0].length;
-    }
-
-    const tail = markdown.slice(offset).trim();
-    if (tail) blocks.push(tail);
-    return { id, title, blocks };
-  });
+  const markdown = await readFile(path.join(process.cwd(), "app/projects/transformer/write-up.md"), "utf8");
 
   return (
-    <Walkthrough media={media} sections={sections.map(({ id, title }) => ({ id, title }))}>
-      {sections.map(({ id, title, blocks }) => (
-        <section className="transformer-section" id={id} key={id}>
-          <h2>{title}</h2>
-          {blocks.map((block, index) => typeof block === "string" ? (
-            <Markdown key={index} remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-              {block}
-            </Markdown>
-          ) : block.kind === "code" ? (
-            <InlineCode key={index} label={title} code={block.code} />
-          ) : (
-            <div className="transformer-media-anchor" id={block.id} key={block.id}>
-              <div className="transformer-inline-media"><WriteUpMedia media={block} /></div>
-            </div>
-          ))}
-        </section>
-      ))}
-    </Walkthrough>
+    <article className="transformer-article">
+      {markdown.split(figureMarkers).map((part, index) => {
+        if (part === "{{overview}}") return <InferenceOverview key={index} />;
+        if (part === "{{cache-comparison}}") return <CacheComparison key={index} />;
+        return <ArticleMarkdown key={index}>{part.trim()}</ArticleMarkdown>;
+      })}
+    </article>
   );
 }

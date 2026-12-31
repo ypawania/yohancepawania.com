@@ -61,7 +61,7 @@ function ScoreMatrix({ cached }: { cached: boolean }) {
 export function CacheComparison() {
   return (
     <figure className="transformer-figure transformer-comparison">
-      <figcaption>Decoding token 7 · attention scores in one head</figcaption>
+      <figcaption>Attention scores for the seventh token</figcaption>
       <div className="transformer-comparison-grid">
         <h3>Without cache <code>7 × 7</code></h3>
         <ScoreMatrix cached={false} />
