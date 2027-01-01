@@ -38,12 +38,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 @media (min-width: 621px) and (min-height: 700px) {
   .centered-shell { padding-block: clamp(64px, 10svh, 108px); }
 }
-.home-shell, .home-aligned-shell { display: flex; flex-direction: column; justify-content: center; gap: clamp(54px, 8vh, 84px); padding-block: 32px; }
-.home-aligned-content { display: grid; grid-template-columns: minmax(0, 1fr); }
-.home-aligned-content > div { grid-area: 1 / 1; }
-/* Measure the homepage at this width so the header stays put when switching routes. */
-.home-aligned-content > .home-layout-reference { visibility: hidden; padding-top: 0; }
-[data-internal-navigation="true"] :is(.centered-shell, .home-aligned-shell) > main { animation: page-enter 240ms ease-out both; }
+.home-shell { display: flex; flex-direction: column; justify-content: center; gap: clamp(54px, 8vh, 84px); padding-block: 32px; }
+[data-internal-navigation="true"] .centered-shell > main { animation: page-enter 240ms ease-out both; }
 @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
 .home-shell > .site-header,
 .home-shell .home-section,
@@ -70,8 +66,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .home-content { padding-top: 91px; }
 .home-shell .home-content { padding-top: 0; }
 .home-section { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 22px; margin-bottom: 51px; }
-.home-content .home-section { margin-bottom: 0; }
-.home-content .home-section + .home-section { margin-top: 48px; }
+.home-shell .home-section { margin-bottom: 0; }
+.home-shell .home-section + .home-section { margin-top: 48px; }
 .home-section h2 { margin: 0; color: #999; font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 .section-lines { display: flex; flex-direction: column; gap: 17px; color: #262626; font-size: 18px; line-height: 1.6; }
 .section-lines p { margin: 0; }
@@ -79,7 +75,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .inline-link:hover { color: #000; text-decoration-color: #000; }
 
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; margin-top: 56px; color: #999; font-size: 15px; }
-.home-shell > .site-footer, .centered-shell > .site-footer, .home-aligned-shell > .site-footer { margin-top: 0; }
+.home-shell > .site-footer, .centered-shell > .site-footer { margin-top: 0; }
 .footer-links, .webring-links { display: flex; flex-wrap: wrap; gap: 20px; }
 .footer-links a, .footer-links button, .webring-links a { display: inline-block; border: 0; padding: 0; background: none; color: #888; font: inherit; cursor: pointer; text-decoration: none; transition: color 180ms ease, transform 180ms ease; }
 .footer-links a:hover, .footer-links button:hover, .webring-links a:hover { color: #444; transform: translateY(-2px); text-decoration: underline; text-underline-offset: 3px; }
@@ -138,17 +134,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .site-shell { width: min(100% - 44px, 690px); padding: 28px 0 54px; }
   .site-header { align-items: flex-start; }
   .site-nav { gap: 11px; }
-  .home-shell, .centered-shell, .home-aligned-shell { gap: 48px; padding-block: 28px 54px; }
+  .home-shell, .centered-shell { gap: 48px; padding-block: 28px 54px; }
   .home-content { padding-top: 62px; }
   .home-section { grid-template-columns: 1fr; gap: 14px; margin-bottom: 35px; }
-  .home-content .home-section + .home-section { margin-top: 40px; }
+  .home-shell .home-section + .home-section { margin-top: 40px; }
 }
 @media (max-width: 400px) {
   .site-header { flex-direction: column; gap: 12px; }
   .site-nav { gap: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-internal-navigation="true"] :is(.centered-shell, .home-aligned-shell) > main,
+  [data-internal-navigation="true"] .centered-shell > main,
   .project-series[open] > .project-list { animation: none; }
   .project-series > summary::before, .project-series::details-content { transition: none; }
   .home-shell > .site-header, .home-shell .home-section, .home-shell > .site-footer { animation: none; }
