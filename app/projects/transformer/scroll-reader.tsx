@@ -9,15 +9,18 @@ type Passage = {
   prose: ReactNode;
   media: ReactNode;
 };
+type Frame = { index: number; advanced: boolean; openingStep: number };
+type Stage = Frame & { direction: "forward" | "backward"; outgoing?: Frame };
 
 export default function ScrollReader({ heading, passages, closing }: { heading: ReactNode; passages: Passage[]; closing: ReactNode }) {
   const text = useRef<HTMLDivElement>(null);
   const alignedAnchor = useRef(false);
   const [wide, setWide] = useState(false);
-  const [active, setActive] = useState({ index: 0, advanced: false, openingStep: 0 });
+  const [active, setActive] = useState<Stage>({ index: 0, advanced: false, openingStep: 0, direction: "forward" });
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1080px)");
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     if (!text.current) return;
     const pane = text.current;
     const sections = Array.from(pane.querySelectorAll<HTMLElement>("[data-passage]"));
@@ -39,11 +42,18 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
       const openingStep = index === 0 && openingLength > 0
         ? Math.min(4, Math.floor(5 * pane.scrollTop / openingLength))
         : 0;
-      setActive((previous) =>
-        previous.index === index && previous.advanced === advanced && previous.openingStep === openingStep
-          ? previous
-          : { index, advanced, openingStep }
-      );
+      const animate = motion.matches;
+      setActive((previous) => {
+        if (previous.index === index) {
+          return previous.advanced === advanced && previous.openingStep === openingStep
+            ? previous : { ...previous, advanced, openingStep };
+        }
+        return {
+          index, advanced, openingStep,
+          direction: index > previous.index ? "forward" : "backward",
+          outgoing: animate ? { index: previous.index, advanced: previous.advanced, openingStep: previous.openingStep } : undefined,
+        };
+      });
     }
 
     function schedule() {
@@ -75,12 +85,21 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
   }, [wide]);
 
   const passage = passages[active.index];
+  const outgoing = active.outgoing;
 
   return (
     <div className="transformer-reader" data-wide={wide || undefined}>
       {wide && passage && (
-        <aside className="transformer-stage" aria-label="Diagram and code for this passage">
-          <div className="transformer-stage-frame" key={passage.id}>
+        <aside className="transformer-stage" data-direction={active.direction} aria-label="Diagram and code for this passage">
+          {outgoing && (
+            <div className="transformer-stage-frame transformer-stage-outgoing" key={`outgoing-${passages[outgoing.index].id}`} inert aria-hidden="true"
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setActive((state) => state.outgoing === outgoing ? { ...state, outgoing: undefined } : state);
+              }}>
+              <PassageMotion.Provider value={outgoing}>{passages[outgoing.index].media}</PassageMotion.Provider>
+            </div>
+          )}
+          <div className="transformer-stage-frame transformer-stage-current" key={passage.id}>
             <PassageMotion.Provider value={active}>{passage.media}</PassageMotion.Provider>
           </div>
         </aside>

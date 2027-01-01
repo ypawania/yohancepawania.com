@@ -84,3 +84,18 @@ export function TwoPasses() {
     </figure>
   );
 }
+
+export function ScoreScaling() {
+  return (
+    <figure className="transformer-figure transformer-scaling">
+      <figcaption>Scale the surviving scores for “cat”</figcaption>
+      <table>
+        <thead><tr><th scope="col">Key</th><th scope="col">Raw score</th><th scope="col">After dividing by √2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">the · position 1</th><td>1</td><td>0.71</td></tr>
+          <tr><th scope="row">cat · position 2</th><td>2</td><td>1.41</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  );
+}

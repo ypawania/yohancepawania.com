@@ -38,17 +38,33 @@ the weight matrices are $6\times2$, so each result is $6\times2$ as well. all si
 
 say we want to see how much the query for “cat” matches the key for “on”. take the row for “cat” from $Q$ and the row for “on” from $K$. the diagram uses $[1,2]$ and $[2,1]$, so the dot product is $1\cdot2+2\cdot1=4$. the first “the” gets a score of 1, and “cat” itself gets 2.
 
-now do the same thing for every query and key pair. remember how every row represents a token position? matrix multiplication pairs a row on the left with a column on the right, so transpose $K$ to put each key vector in a column. we get $(6\times2)(2\times6)=6\times6$. entry $[i,j]$ compares the query at position $i$ with the key at position $j$. keep track of those two axes, because later we'll only need one query row.
+now do the same thing for every query and key pair. remember how every row represents a token position? matrix multiplication pairs a row on the left with a column on the right, so transpose $K$ to put each key vector in a column. we get $(6\times2)(2\times6)=6\times6$.
+
+entry $[i,j]$ compares the query at position $i$ with the key at position $j$. keep track of those two axes, because later we'll only need one query row.
 
 ![Attention scores before masking. Rows are query positions and columns are key positions.](/assets/transformer/attention-matrix.png)
 
 ### mask, scale, and mix the values
 
-when we process several positions at once, each position still has to predict what comes next using only the tokens it has seen so far. look at the row for “cat”. its raw scores are $[1,2,3,4,1,-1]$, but it can only attend to positions 1 and 2. “on” had the highest raw score and still gets masked out because it comes later. we enforce that by adding a mask with $-\infty$ above the diagonal and zero everywhere else. after softmax, those future positions get zero weight.
+#### mask the future
+
+when we process several positions at once, each position still has to predict what comes next using only the tokens it has seen so far.
+
+look at the row for “cat”. its raw scores are $[1,2,3,4,1,-1]$, but it can only attend to positions 1 and 2. “on” had the highest raw score and still gets masked out because it comes later.
+
+we enforce that by adding a mask with $-\infty$ above the diagonal and zero everywhere else. after softmax, those future positions get zero weight.
 
 ![Causal masking](/assets/transformer/causal-masking.png)
 
-before turning the scores into weights, we divide by $\sqrt{d_k}$, where $d_k$ is the number of features in a key. a dot product adds up one term per feature. as we add more terms, the scores tend to spread out, and softmax can put nearly all the weight on the biggest score. scaling keeps that spread more manageable. if the query and key components are independent with mean zero and variance one, the dot product has variance $d_k$, and the scaled score has variance one.
+#### scale the scores
+
+before turning the scores into weights, we divide by $\sqrt{d_k}$, where $d_k$ is the number of features in a key. a dot product adds up one term per feature. as we add more terms, the scores tend to spread out, and softmax can put nearly all the weight on the biggest score. scaling keeps that spread more manageable.
+
+if the query and key components are independent with mean zero and variance one, the dot product has variance $d_k$, and the scaled score has variance one. for “cat”, the surviving scores go from 1 and 2 to about 0.71 and 1.41.
+
+{{scale-scores}}
+
+#### mix the values
 
 now we have the pieces for the full calculation. $M$ is the mask, $A$ is the matrix of attention weights, and $H$ is the output of the head.
 
@@ -59,7 +75,9 @@ $$
 
 (you might recall this equation from the famous attention is all you need paper from 2017. remarkably modern frontier llms use what is ultimately the same fundamental architecture)
 
-softmax turns one row of scores into weights that add up to 1. that gives us a different set of weights for each query. for “cat”, the two surviving scores are 1 and 2. after dividing by $\sqrt{2}$ they’re about 0.71 and 1.41, and softmax gives us weights of about 0.33 and 0.67. take $0.33[0.4,0.2]+0.67[0.1,0.8]$ and you get about $[0.20,0.60]$. the future positions contribute zero.
+softmax turns one row of scores into weights that add up to 1. that gives us a different set of weights for each query. for “cat”, the two surviving scores are 1 and 2. after dividing by $\sqrt{2}$ they’re about 0.71 and 1.41, and softmax gives us weights of about 0.33 and 0.67.
+
+take $0.33[0.4,0.2]+0.67[0.1,0.8]$ and you get about $[0.20,0.60]$. the future positions contribute zero.
 
 that's one output row. multiplying $A$ by $V$ does the same weighted sum for every query at once. a $6\times6$ weight matrix times a $6\times2$ value matrix gives us a $6\times2$ head output.
 
@@ -101,7 +119,9 @@ now append token 7. the loop sends all seven tokens through the model again, mak
 
 ### keep the keys and values
 
-what if we saved the keys and values from the first pass? now we only have to project the new token. append its key and value to what we already have. multiply the new query by the transposed keys to get a $1\times7$ score row. softmax that row and multiply it by all seven value vectors to get a single output row. we can carry that new row through the rest of the model. the old keys and values are exactly the inputs these two multiplies need.
+what if we saved the keys and values from the first pass? now we only have to project the new token. append its key and value to what we already have.
+
+multiply the new query by the transposed keys to get a $1\times7$ score row. softmax that row and multiply it by all seven value vectors to get a single output row. we can carry that new row through the rest of the model. the old keys and values are exactly the inputs these two multiplies need.
 
 {{cache-comparison}}
 

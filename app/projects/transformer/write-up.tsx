@@ -5,12 +5,16 @@ import Markdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import { CacheComparison, ForwardPass, TwoPasses } from "./inference-figures";
+import { CacheComparison, ForwardPass, ScoreScaling, TwoPasses } from "./inference-figures";
 import ScrollReader from "./scroll-reader";
 import WriteUpMedia from "./write-up-media";
 import "./write-up.css";
 
-const mediaMarkers = /^\{\{(forward-pass|cache-comparison|two-passes|generation-loops|python:(?:forward|uncached|attention|cached))\}\}$|^!\[([^\]]*)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$/gm;
+const mediaMarkers = /^\{\{(forward-pass|scale-scores|cache-comparison|two-passes|generation-loops|python:(?:forward|uncached|attention|cached))\}\}$|^!\[([^\]]*)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$/gm;
+
+function headingId(title: string) {
+  return title.toLowerCase().replaceAll("ï", "i").replace(/[^a-z0-9]+/g, "-");
+}
 
 function ArticleMarkdown({ children }: { children: string }) {
   return (
@@ -19,9 +23,10 @@ function ArticleMarkdown({ children }: { children: string }) {
       rehypePlugins={[rehypeKatex]}
       components={{
         h3: ({ children }) => {
-          const id = String(children).toLowerCase().replaceAll("ï", "i").replace(/[^a-z0-9]+/g, "-");
+          const id = headingId(String(children));
           return <h2 id={id}>{children}</h2>;
         },
+        h4: ({ children }) => <h3 id={headingId(String(children))}>{children}</h3>,
       }}
     >
       {children}
@@ -42,9 +47,13 @@ const attentionExamples = {
     label: "Find the key positions each query can see",
     code: "positions = torch.arange(q.size(-2), device=q.device)\nallowed = positions[None, :] <= positions[:, None]",
   },
+  "scale-scores": {
+    label: "Scale scores by the key width",
+    code: "scores = scores / math.sqrt(q.size(-1))",
+  },
   "/assets/transformer/from-scores-to-head-output.png": {
-    label: "Scale, normalize, and mix values",
-    code: "scores = scores / math.sqrt(q.size(-1))\nweights = scores.masked_fill(~allowed, -torch.inf).softmax(dim=-1)\noutput = weights @ v",
+    label: "Normalize scores and mix values",
+    code: "weights = scores.masked_fill(~allowed, -torch.inf).softmax(dim=-1)\noutput = weights @ v",
   },
 };
 
@@ -80,10 +89,11 @@ export default async function TransformerWriteUp({ heading, footer }: { heading:
     const prose = markdown.slice(offset, match.index).trim();
     const [, marker, label, src, inlineCode] = match;
     const code = marker?.startsWith("python:") ? snippets.get(marker.slice(7)) : inlineCode;
-    const step = attentionSteps.findIndex(([asset]) => asset === src);
+    const step = attentionSteps.findIndex(([asset]) => asset === (src ?? marker));
     const example = attentionSteps[step]?.[1];
     const earlierCode = attentionSteps.slice(0, step).map(([, item]) => item.code).join("\n");
     const figure = marker === "forward-pass" ? <ForwardPass /> :
+      marker === "scale-scores" ? <ScoreScaling /> :
       marker === "cache-comparison" ? <CacheComparison /> :
       marker === "two-passes" ? <TwoPasses /> :
       src ? <WriteUpMedia src={src} label={label} /> : undefined;
