@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <div className="site-shell centered-shell home-shell">
       <SiteHeader current="home" />
-      <main className="home-content">
+      <main>
         <section className="home-section" aria-labelledby="currently-title">
           <h2 id="currently-title">currently</h2>
           <div className="section-lines">

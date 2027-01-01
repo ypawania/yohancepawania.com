@@ -13,7 +13,7 @@ export default function WritingPage() {
   return (
     <div className="site-shell centered-shell">
       <SiteHeader current="writing" />
-      <main className="page-content">
+      <main>
         <h1 className="page-title">writing</h1>
         <p><Link className="inline-link" href="/writing/get-the-small-things-right">Get the small things right</Link></p>
       </main>

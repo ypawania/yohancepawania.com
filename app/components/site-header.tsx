@@ -9,6 +9,7 @@ function markInternalNavigation(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 export default function SiteHeader({ current }: { current: "home" | "projects" | "writing" }) {
+  const SiteName = current === "home" ? "h1" : "div";
   const links = [
     { href: "/", label: "home", key: "home" },
     { href: "/projects", label: "projects", key: "projects" },
@@ -17,11 +18,9 @@ export default function SiteHeader({ current }: { current: "home" | "projects" |
 
   return (
     <header className="site-header" id="top">
-      {current === "home" ? (
-        <h1 className="site-name"><Link href="/" onClick={markInternalNavigation}>Yohance Pawania</Link></h1>
-      ) : (
-        <Link className="site-name" href="/" onClick={markInternalNavigation}>Yohance Pawania</Link>
-      )}
+      <SiteName className="site-name">
+        <Link href="/" onClick={markInternalNavigation}>Yohance Pawania</Link>
+      </SiteName>
       <nav className="site-nav" aria-label="Main navigation">
         {links.map((link) => (
           <Link key={link.key} href={link.href} onClick={markInternalNavigation} aria-current={current === link.key ? "page" : undefined}>
