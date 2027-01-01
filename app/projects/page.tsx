@@ -19,8 +19,8 @@ export default function ProjectsPage() {
           <summary>Inference from first principles</summary>
           <ul className="project-list">
             <li><Link href="/projects/transformer-linear-algebra">Shapes and KV cache</Link></li>
-            <li className="project-planned">Batching and paging <small>(work in progress)</small></li>
-            <li className="project-planned">Speculative decoding <small>(work in progress)</small></li>
+            <li className="project-planned">Batching and paging</li>
+            <li className="project-planned">Speculative decoding</li>
           </ul>
         </details>
       </main>
