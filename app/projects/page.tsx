@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="site-shell">
+    <div className="site-shell centered-shell">
       <SiteHeader current="projects" />
       <main className="page-content">
         <h1 className="page-title">projects</h1>
