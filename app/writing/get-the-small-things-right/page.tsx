@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SiteFooter from "../../components/site-footer";
 import SiteHeader from "../../components/site-header";
 
 export const metadata: Metadata = {
@@ -14,14 +13,13 @@ export default function GetTheSmallThingsRightPage() {
   return (
     <div className="site-shell">
       <SiteHeader current="writing" />
-      <main className="page-content">
+      <main className="writing-reader">
         <Link className="back-link" href="/writing">← Writing</Link>
         <article className="writing-article">
           <h1 className="page-title">Get the small things right</h1>
           <p>{article}</p>
         </article>
       </main>
-      <SiteFooter />
     </div>
   );
 }
