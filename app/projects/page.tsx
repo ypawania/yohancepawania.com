@@ -16,19 +16,13 @@ export default function ProjectsPage() {
       <SiteHeader current="projects" />
       <main className="page-content">
         <h1 className="page-title">projects</h1>
-        <p className="page-intro">Selected work.</p>
-        <div className="project-grid">
-          {projects.map((project) => (
-            <Link className="project-card" href={`/projects/${project.slug}`} key={project.slug} aria-label={`View ${project.title}`}>
-              <div className="project-image" aria-hidden="true"><span>image later</span></div>
-              <div className="project-copy">
-                <h2>{project.title}</h2>
-                <p>{project.description}</p>
-                <span className="project-action">view project →</span>
-              </div>
-            </Link>
+        <ul className="project-list">
+          {projects.map(({ slug, title }) => (
+            <li key={slug}>
+              <Link href={`/projects/${slug}`}>{title}</Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </main>
       <SiteFooter />
     </div>
