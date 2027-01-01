@@ -18,7 +18,7 @@ export default function Home() {
         <section className="home-section" aria-labelledby="recently-title">
           <h2 id="recently-title">recently</h2>
           <div className="section-lines">
-            <p>telemetry and humanoid robots at <TextLink href="https://www.geotab.com">geotab</TextLink></p>
+            <p>telemetry software and humanoid robots at <TextLink href="https://www.geotab.com">geotab</TextLink></p>
             <p>interned at <TextLink href="https://www.sunnybrook.ca">sunnybrook</TextLink>, where i designed pcbs, wrote embedded software, and built ml-based fault localization for hardware systems</p>
             <p>organized canada&apos;s largest high school <TextLink href="https://2025.eurekahacks.ca/">hackathon</TextLink></p>
             <p>built modular e-bike conversion kits [backed by <TextLink href="https://www.bloomberg.org">bloomberg philanthropies</TextLink>]</p>
