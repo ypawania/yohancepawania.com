@@ -10,13 +10,13 @@ type Passage = {
   media: ReactNode;
 };
 type Frame = { index: number; advanced: boolean; openingStep: number };
-type Stage = Frame & { direction: "forward" | "backward"; outgoing?: Frame };
+type Stage = Frame & { direction?: "forward" | "backward"; outgoing?: Frame };
 
 export default function ScrollReader({ heading, passages, closing }: { heading: ReactNode; passages: Passage[]; closing: ReactNode }) {
   const text = useRef<HTMLDivElement>(null);
   const alignedAnchor = useRef(false);
   const [wide, setWide] = useState(false);
-  const [active, setActive] = useState<Stage>({ index: 0, advanced: false, openingStep: 0, direction: "forward" });
+  const [active, setActive] = useState<Stage>({ index: 0, advanced: false, openingStep: 0 });
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1080px)");
@@ -88,8 +88,8 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
   const outgoing = active.outgoing;
 
   return (
-    <div className="transformer-reader" data-wide={wide || undefined}>
-      {wide && passage && (
+    <div className="transformer-reader">
+      {passage && (
         <aside className="transformer-stage" data-direction={active.direction} aria-label="Diagram and code for this passage">
           {outgoing && (
             <div className="transformer-stage-frame transformer-stage-outgoing" key={`outgoing-${passages[outgoing.index].id}`} inert aria-hidden="true"
@@ -109,7 +109,7 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
         {passages.map(({ id, prose, media }) => (
           <div className="transformer-passage" data-passage key={id}>
             <div className="transformer-prose">{prose}</div>
-            {!wide && media}
+            {!wide && <div className="transformer-inline-media">{media}</div>}
           </div>
         ))}
         <div className="transformer-passage transformer-prose">{closing}</div>

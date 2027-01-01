@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteFooter from "../components/site-footer";
 import SiteHeader from "../components/site-header";
-import { projects } from "./projects";
 
 export const metadata: Metadata = {
   title: "Projects | Yohance Pawania",
@@ -12,17 +11,18 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="site-shell">
+    <div className="site-shell centered-shell">
       <SiteHeader current="projects" />
-      <main className="page-content">
+      <main>
         <h1 className="page-title">projects</h1>
-        <ul className="project-list">
-          {projects.map(({ slug, title }) => (
-            <li key={slug}>
-              <Link href={`/projects/${slug}`}>{title}</Link>
-            </li>
-          ))}
-        </ul>
+        <details className="project-series">
+          <summary>Inference from first principles</summary>
+          <ul className="project-list">
+            <li><Link href="/projects/transformer-linear-algebra">Shapes and KV cache</Link></li>
+            <li className="project-planned">Batching and paging</li>
+            <li className="project-planned">Speculative decoding</li>
+          </ul>
+        </details>
       </main>
       <SiteFooter />
     </div>
