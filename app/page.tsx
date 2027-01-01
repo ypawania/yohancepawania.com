@@ -4,9 +4,9 @@ import TextLink from "./components/text-link";
 
 export default function Home() {
   return (
-    <div className="site-shell centered-shell home-shell">
+    <div className="site-shell home-shell">
       <SiteHeader current="home" />
-      <main>
+      <main className="home-content">
         <section className="home-section" aria-labelledby="currently-title">
           <h2 id="currently-title">currently</h2>
           <div className="section-lines">

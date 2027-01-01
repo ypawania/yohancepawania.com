@@ -13,7 +13,7 @@ export default function GetTheSmallThingsRightPage() {
   return (
     <div className="site-shell">
       <SiteHeader current="writing" />
-      <main className="writing-reader">
+      <main className="page-content">
         <Link className="back-link" href="/writing">← Writing</Link>
         <article className="writing-article">
           <h1 className="page-title">Get the small things right</h1>
