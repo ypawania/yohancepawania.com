@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    { url: "https://yohancepawania.com/writing/get-the-small-things-right" },
     ...projects.map((project) => ({
       url: `https://yohancepawania.com/projects/${project.slug}`,
       lastModified: new Date(),

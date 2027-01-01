@@ -15,8 +15,11 @@ export default function ProjectsPage() {
       <SiteHeader current="projects" />
       <main className="page-content">
         <h1 className="page-title">projects</h1>
+        <p className="project-series-description" id="inference-description">
+          A series on how language models generate tokens.
+        </p>
         <details className="project-series">
-          <summary>Inference from first principles</summary>
+          <summary aria-describedby="inference-description">Inference from first principles</summary>
           <ul className="project-list">
             <li><Link href="/projects/transformer-linear-algebra">Shapes and KV cache</Link></li>
             <li className="project-planned">Batching and paging</li>
