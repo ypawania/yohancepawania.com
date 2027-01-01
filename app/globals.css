@@ -75,6 +75,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .project-list { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
 .project-list a { display: inline-block; font-size: 17px; text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: 4px; }
 .project-list a:hover { text-decoration-color: currentColor; }
+.project-series > summary { width: fit-content; cursor: pointer; font-size: 17px; }
+.project-series > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.project-series > .project-list { margin-top: 24px; padding-inline-start: 20px; }
+.project-planned { color: var(--muted); font-size: 17px; }
 .writing-empty { margin: 34px 0 0; color: var(--muted); font-size: 14px; }
 .back-link { display: inline-block; margin-bottom: 28px; color: var(--muted); font-size: 12px; text-decoration: none; }
 .back-link:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
