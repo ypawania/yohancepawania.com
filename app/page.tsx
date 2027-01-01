@@ -21,8 +21,7 @@ export default function Home() {
             <p>telemetry software and humanoid robots at <TextLink href="https://www.geotab.com">geotab</TextLink></p>
             <p>interned at <TextLink href="https://www.sunnybrook.ca">sunnybrook</TextLink>, where i designed pcbs, wrote embedded software, and built ml-based fault localization for hardware systems</p>
             <p>organized canada&apos;s largest high school <TextLink href="https://2025.eurekahacks.ca/">hackathon</TextLink></p>
-            <p>built modular e-bike conversion kits [backed by <TextLink href="https://www.bloomberg.org">bloomberg philanthropies</TextLink>]</p>
-            <p>led firmware development for my school&apos;s electric racekart team</p>
+            <p>built electric go-karts, robots, drones, and e-bikes</p>
           </div>
         </section>
       </main>
