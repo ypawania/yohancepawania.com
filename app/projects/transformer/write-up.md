@@ -2,6 +2,8 @@
 
 this is the first article in a series about inference from first principles. we'll be going through all the math and tensor shapes you need to know, writing an inference forward pass from scratch, then introducing the kv cache and understanding exactly what it optimizes. before this though, you should already have a high level intuitive understanding of how transformers and attention works (highly recommend watching the [3b1b videos on transformers](https://www.3blue1brown.com/lessons/gpt/) and [attention](https://www.3blue1brown.com/lessons/attention/) if this is new to you).
 
+{{forward-pass}}
+
 ### tokenize and embed
 
 the model needs a way to turn a sentence into numbers. first the tokenizer splits it into pieces called tokens. a token might be a word or just part of one. here we'll pretend each word is one token so we can follow the shapes without worrying about how the tokenizer splits things.

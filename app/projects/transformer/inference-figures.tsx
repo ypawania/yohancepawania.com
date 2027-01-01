@@ -1,12 +1,24 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { AdvancedPassage } from "./scroll-reader";
+import { PassageMotion } from "./scroll-reader";
 
 const positions = [1, 2, 3, 4, 5, 6, 7];
 
+export function ForwardPass() {
+  const { openingStep } = useContext(PassageMotion);
+
+  return (
+    <figure className="transformer-figure transformer-forward-pass" data-step={openingStep}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/assets/transformer/forward-pass.png" width={1697} height={729}
+        alt="One forward pass: prompt tokens become embeddings, repeated decoder blocks apply masked attention and an MLP, and the final row is projected to vocabulary logits to select the next token." />
+    </figure>
+  );
+}
+
 export function CacheComparison() {
-  const scrollMode = useContext(AdvancedPassage);
+  const { advanced: scrollMode } = useContext(PassageMotion);
   const [selectedMode, setCached] = useState<boolean | null>(null);
   const cached = selectedMode ?? scrollMode;
 

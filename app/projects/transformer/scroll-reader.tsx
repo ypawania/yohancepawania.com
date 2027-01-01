@@ -2,7 +2,7 @@
 
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-export const AdvancedPassage = createContext(false);
+export const PassageMotion = createContext({ advanced: false, openingStep: 0 });
 
 type Passage = {
   id: number;
@@ -14,7 +14,7 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
   const text = useRef<HTMLDivElement>(null);
   const alignedAnchor = useRef(false);
   const [wide, setWide] = useState(false);
-  const [active, setActive] = useState({ index: 0, advanced: false });
+  const [active, setActive] = useState({ index: 0, advanced: false, openingStep: 0 });
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1080px)");
@@ -33,7 +33,17 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
         Math.max(0, sections.findLastIndex((section) => section.getBoundingClientRect().top <= readingLine));
       const rect = sections[index]?.getBoundingClientRect();
       const advanced = Boolean(rect && readingLine - rect.top > rect.height * 0.55);
-      setActive((previous) => previous.index === index && previous.advanced === advanced ? previous : { index, advanced });
+      // Use the distance to the tokenization handoff so all four beats fit at any desktop height.
+      const nextTop = sections[1]?.getBoundingClientRect().top ?? readingLine;
+      const openingLength = pane.scrollTop + nextTop - readingLine;
+      const openingStep = index === 0 && openingLength > 0
+        ? Math.min(4, Math.floor(5 * pane.scrollTop / openingLength))
+        : 0;
+      setActive((previous) =>
+        previous.index === index && previous.advanced === advanced && previous.openingStep === openingStep
+          ? previous
+          : { index, advanced, openingStep }
+      );
     }
 
     function schedule() {
@@ -71,7 +81,7 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
       {wide && passage && (
         <aside className="transformer-stage" aria-label="Diagram and code for this passage">
           <div className="transformer-stage-frame" key={passage.id}>
-            <AdvancedPassage.Provider value={active.advanced}>{passage.media}</AdvancedPassage.Provider>
+            <PassageMotion.Provider value={active}>{passage.media}</PassageMotion.Provider>
           </div>
         </aside>
       )}

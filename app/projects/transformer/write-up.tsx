@@ -5,12 +5,12 @@ import Markdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import { CacheComparison, TwoPasses } from "./inference-figures";
+import { CacheComparison, ForwardPass, TwoPasses } from "./inference-figures";
 import ScrollReader from "./scroll-reader";
 import WriteUpMedia from "./write-up-media";
 import "./write-up.css";
 
-const mediaMarkers = /^\{\{(cache-comparison|two-passes|generation-loops|python:(?:forward|uncached|attention|cached))\}\}$|^!\[([^\]]*)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$/gm;
+const mediaMarkers = /^\{\{(forward-pass|cache-comparison|two-passes|generation-loops|python:(?:forward|uncached|attention|cached))\}\}$|^!\[([^\]]*)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$/gm;
 
 function ArticleMarkdown({ children }: { children: string }) {
   return (
@@ -83,7 +83,8 @@ export default async function TransformerWriteUp({ heading, footer }: { heading:
     const step = attentionSteps.findIndex(([asset]) => asset === src);
     const example = attentionSteps[step]?.[1];
     const earlierCode = attentionSteps.slice(0, step).map(([, item]) => item.code).join("\n");
-    const figure = marker === "cache-comparison" ? <CacheComparison /> :
+    const figure = marker === "forward-pass" ? <ForwardPass /> :
+      marker === "cache-comparison" ? <CacheComparison /> :
       marker === "two-passes" ? <TwoPasses /> :
       src ? <WriteUpMedia src={src} label={label} /> : undefined;
 
