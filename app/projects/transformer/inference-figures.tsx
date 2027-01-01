@@ -51,3 +51,24 @@ export function CacheComparison() {
     </figure>
   );
 }
+
+export function TwoPasses() {
+  return (
+    <figure className="transformer-figure transformer-two-passes">
+      <figcaption>Where token 7 comes from and where it goes</figcaption>
+      <ol>
+        <li>
+          <strong>First pass</strong>
+          <span>Read positions 1–6</span>
+          <span>Use row 6 to choose token 7</span>
+        </li>
+        <li>
+          <strong>Second pass</strong>
+          <span>Read token 7 with keys and values from positions 1–6</span>
+          <span>Use row 7 to choose token 8</span>
+        </li>
+      </ol>
+      <p>The first pass fills the cache. The second pass adds the key and value for position 7.</p>
+    </figure>
+  );
+}

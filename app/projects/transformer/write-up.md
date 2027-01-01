@@ -34,7 +34,7 @@ the weight matrices are $6\times2$, so each result is $6\times2$ as well. all si
 
 ### make the attention matrix
 
-say we want to see how much the query for “cat” matches the key for “the”. take the row for “cat” from $Q$ and the row for the first “the” from $K$, multiply their corresponding features, and add them up. that's one dot product and it gives us one score.
+say we want to see how much the query for “cat” matches the key for “on”. take the row for “cat” from $Q$ and the row for “on” from $K$. the diagram uses $[1,2]$ and $[2,1]$, so the dot product is $1\cdot2+2\cdot1=4$. the first “the” gets a score of 1, and “cat” itself gets 2.
 
 now do the same thing for every query and key pair. remember how every row represents a token position? matrix multiplication pairs a row on the left with a column on the right, so transpose $K$ to put each key vector in a column. we get $(6\times2)(2\times6)=6\times6$. entry $[i,j]$ compares the query at position $i$ with the key at position $j$. keep track of those two axes, because later we'll only need one query row.
 
@@ -42,7 +42,7 @@ now do the same thing for every query and key pair. remember how every row repre
 
 ### mask, scale, and mix the values
 
-when we process several positions at once, each position still has to predict what comes next using only the tokens it has seen so far. for example, token 2 can attend to tokens 1 and 2, but token 3 is still in its future. we enforce that by adding a mask with $-\infty$ above the diagonal and zero everywhere else. after softmax, those future positions get zero weight.
+when we process several positions at once, each position still has to predict what comes next using only the tokens it has seen so far. look at the row for “cat”. its raw scores are $[1,2,3,4,1,-1]$, but it can only attend to positions 1 and 2. “on” had the highest raw score and still gets masked out because it comes later. we enforce that by adding a mask with $-\infty$ above the diagonal and zero everywhere else. after softmax, those future positions get zero weight.
 
 ![Causal masking](/assets/transformer/causal-masking.png)
 
@@ -57,7 +57,7 @@ $$
 
 (you might recall this equation from the famous attention is all you need paper from 2017. remarkably modern frontier llms use what is ultimately the same fundamental architecture)
 
-softmax turns one row of scores into weights that add up to 1. that gives us a different set of weights for each query. for “cat”, the two visible keys get weights of about 0.33 and 0.67. take 0.33 times the first value vector and 0.67 times the second, then add them. the future positions contribute zero.
+softmax turns one row of scores into weights that add up to 1. that gives us a different set of weights for each query. for “cat”, the two surviving scores are 1 and 2. after dividing by $\sqrt{2}$ they’re about 0.71 and 1.41, and softmax gives us weights of about 0.33 and 0.67. take $0.33[0.4,0.2]+0.67[0.1,0.8]$ and you get about $[0.20,0.60]$. the future positions contribute zero.
 
 that's one output row. multiplying $A$ by $V$ does the same weighted sum for every query at once. a $6\times6$ weight matrix times a $6\times2$ value matrix gives us a $6\times2$ head output.
 
@@ -87,15 +87,11 @@ the forward pass delegates the model-specific operations to the loaded causal la
 
 {{python:forward}}
 
-here's the generation loop without a cache. the model returns logits at each input position, so take the last row to pick the next token. append that token and repeat.
-
-{{python:uncached}}
-
 ### what happens when we run it twice?
 
 start with our six-token sentence. the first pass makes six queries, keys, and values per head. multiplying $QK^\top$ gives us $6\times6$ scores. after masking and softmax, multiplying by $V$ gives us six output rows. the last position eventually gives us the logits we need to choose token 7.
 
-![Generation step one](/assets/transformer/generation-step-one.png)
+{{two-passes}}
 
 now append token 7. the loop sends all seven tokens through the model again, making a $7\times7$ score matrix and seven output rows. look at the first six rows in the diagram. the mask keeps them from seeing token 7, so their outputs are the same as on the first pass. the same thing happens at every layer. we did all that work again just to get the new row.
 
@@ -107,12 +103,12 @@ what if we saved the keys and values from the first pass? now we only have to pr
 
 {{cache-comparison}}
 
+on the first pass, the input is the whole prompt and each cache is empty. on each later pass, feed in just the token you picked and keep the same caches. at length $T$, you're now computing one score row of width $T$ per head each time. you still read the old keys and values, but you no longer run the old tokens through the model again.
+
+both loops start with the whole prompt. after we pick a token, the first loop appends it to the full input. the second sends just that token and passes the returned cache back on the next call. the attention mask grows by one in both loops because the new query can still see the whole prefix.
+
+{{generation-loops}}
+
 each layer has its own kv cache. if we're using rope, we save the keys after rotation, and the next token uses its actual position in the sequence. here's a PyTorch reference for one head. it takes projected queries, keys, and values and returns the updated cache alongside the attention output.
 
 {{python:attention}}
-
-on the first pass, the input is the whole prompt and each cache is empty. on each later pass, feed in just the token you picked and keep the same caches. at length $T$, you're now computing one score row of width $T$ per head each time. you still read the old keys and values, but you no longer run the old tokens through the model again.
-
-for a real model, the generation loop passes the model's own cache back on the next call. the attention mask still covers the entire sequence, including the cached positions.
-
-{{python:cached}}

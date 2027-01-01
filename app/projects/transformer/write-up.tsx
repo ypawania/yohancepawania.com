@@ -5,12 +5,12 @@ import Markdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-import { CacheComparison } from "./inference-figures";
+import { CacheComparison, TwoPasses } from "./inference-figures";
 import ScrollReader from "./scroll-reader";
 import WriteUpMedia from "./write-up-media";
 import "./write-up.css";
 
-const mediaMarkers = /^\{\{(cache-comparison|python:(?:forward|uncached|attention|cached))\}\}$|^!\[([^\]]*)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$/gm;
+const mediaMarkers = /^\{\{(cache-comparison|two-passes|generation-loops|python:(?:forward|uncached|attention|cached))\}\}$|^!\[([^\]]*)\]\(([^)]+)\)$|^```python\n([\s\S]*?)\n^```$/gm;
 
 function ArticleMarkdown({ children }: { children: string }) {
   return (
@@ -84,6 +84,7 @@ export default async function TransformerWriteUp({ heading, footer }: { heading:
     const example = attentionSteps[step]?.[1];
     const earlierCode = attentionSteps.slice(0, step).map(([, item]) => item.code).join("\n");
     const figure = marker === "cache-comparison" ? <CacheComparison /> :
+      marker === "two-passes" ? <TwoPasses /> :
       src ? <WriteUpMedia src={src} label={label} /> : undefined;
 
     return {
@@ -97,6 +98,22 @@ export default async function TransformerWriteUp({ heading, footer }: { heading:
           {marker === "cache-comparison" && (
             <CodeExample label="Append the new key and value and read the cache"
               code={"if previous is not None:\n    past_k, past_v = previous\n    k = torch.cat((past_k, k), dim=-2)\n    v = torch.cat((past_v, v), dim=-2)"} highlight={/torch\.cat/} />
+          )}
+          {marker === "generation-loops" && (
+            <div className="transformer-loop-pair">
+              {(["uncached", "cached"] as const).map((mode) => {
+                const excerpt = snippets.get(mode)?.split("\n").filter((line) =>
+                  /output = forward|cache = output|input_ids = |attention_mask = torch/.test(line)
+                ).map((line) => line.trimStart()).join("\n") ?? "";
+                const title = mode === "cached" ? "With a cache" : "Without a cache";
+                return (
+                  <section key={mode}>
+                    <h3>{title}</h3>
+                    <CodeExample code={excerpt} label={title} highlight={/output = forward|cache = output|input_ids = /} />
+                  </section>
+                );
+              })}
+            </div>
           )}
           {code && <CodeExample code={code} label="Python example" highlight={/output = forward|past_key_values|input_ids = next_token|torch\.cat/} />}
         </div>

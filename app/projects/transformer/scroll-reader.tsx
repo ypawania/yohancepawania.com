@@ -26,7 +26,9 @@ export default function ScrollReader({ heading, passages, closing }: { heading: 
     function sync() {
       frame = 0;
       if (!query.matches) return;
-      const readingLine = pane.getBoundingClientRect().top + Math.min(180, pane.clientHeight * 0.26);
+      const remaining = pane.scrollHeight - pane.scrollTop - pane.clientHeight;
+      const readingOffset = Math.max(Math.min(180, pane.clientHeight * 0.26), pane.clientHeight - remaining - 64);
+      const readingLine = pane.getBoundingClientRect().top + readingOffset;
       const index = pane.scrollTop < 10 ? 0 :
         Math.max(0, sections.findLastIndex((section) => section.getBoundingClientRect().top <= readingLine));
       const rect = sections[index]?.getBoundingClientRect();

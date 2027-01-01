@@ -180,3 +180,25 @@
 }
 @keyframes transformer-figure-change { from { opacity: .35; } }
 @keyframes transformer-code-focus { from { background-size: 0% 100%; } }
+
+.transformer-two-passes figcaption { font-weight: 600; margin-bottom: 12px; }
+.transformer-two-passes ol { margin: 0; padding: 0; list-style: none; }
+.transformer-two-passes li {
+  display: grid;
+  grid-template-columns: minmax(68px, .65fr) minmax(0, 1.45fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.transformer-two-passes p { margin: 9px 0 0; color: var(--muted); }
+.transformer-two-passes li span:last-child { border-left: 1px solid var(--border); padding-left: 12px; }
+.transformer-stage-frame .transformer-two-passes { align-self: center; }
+.transformer-loop-pair { display: grid; gap: 14px; align-self: center; min-width: 0; }
+.transformer-loop-pair section { min-width: 0; }
+.transformer-loop-pair h3 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+.transformer-article .transformer-loop-pair pre { margin: 0; }
+@media (max-width: 460px) {
+  .transformer-two-passes li { grid-template-columns: 1fr; gap: 3px; }
+  .transformer-two-passes li span:last-child { border: 0; padding-left: 0; }
+}
