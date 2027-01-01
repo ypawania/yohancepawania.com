@@ -2,8 +2,6 @@
 
 this is the first article in a series about inference from first principles. we'll be going through all the math and tensor shapes you need to know, writing an inference forward pass from scratch, then introducing the kv cache and understanding exactly what it optimizes. before this though, you should already have a high level intuitive understanding of how transformers and attention works (highly recommend watching the [3b1b videos on transformers](https://www.3blue1brown.com/lessons/gpt/) and [attention](https://www.3blue1brown.com/lessons/attention/) if this is new to you).
 
-{{overview}}
-
 ### tokenize and embed
 
 the model needs a way to turn a sentence into numbers. first the tokenizer splits it into pieces called tokens. a token might be a word or just part of one. here we'll pretend each word is one token so we can follow the shapes without worrying about how the tokenizer splits things.
@@ -30,7 +28,7 @@ $$
 Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.
 $$
 
-the weight matrices are $6\times2$, so each result is $6\times2$ as well. all six positions are still there. we just went from six features to two for this head. the code also applies rope (fancy positional encoding algorithm so the model can account for differing word orders) to queries and keys using their token positions. the numbers in the diagrams are made up to make each step easier to follow.
+the weight matrices are $6\times2$, so each result is $6\times2$ as well. all six positions are still there. we just went from six features to two for this head. models that use rotary position embeddings (RoPE) apply them to queries and keys after projecting them. the numbers in the diagrams are made up to make each step easier to follow.
 
 ![Query key and value projections](/assets/transformer/query-key-and-value-projections.png)
 
@@ -73,7 +71,7 @@ we have three $6\times2$ outputs. put them side by side and we're back to $6\tim
 
 ### from one block to logits
 
-that's the attention part. add the attention output back to the input, run the normalized result through an mlp, and add that result back too. repeat the block a bunch of times with different weights. the main thing to keep in mind for the rest of this article is that the hidden state stays $T\times d_{\mathrm{model}}$. in the code, the norms are rms norms and the mlp uses relu.
+that's the attention part. add the attention output back to the input, run the normalized result through an mlp, and add that result back too. repeat the block a bunch of times with different weights. the main thing to keep in mind for the rest of this article is that the hidden state stays $T\times d_{\mathrm{model}}$.
 
 ![Decoder stack overview](/assets/transformer/decoder-stack-overview.png)
 
@@ -85,28 +83,13 @@ that's the job of the **unembedding** matrix. it has shape $6\times20$, with one
 
 ### run the naïve forward pass
 
-the forward pass itself is the same sequence of operations we just walked through. each block returns a new hidden state with the same shape.
+the forward pass delegates the model-specific operations to the loaded causal language model. the [complete Python example](/assets/transformer/inference.py) includes a CLI and both generation loops.
 
-```python
-def forward(model, token_ids):
-    x = model.embedding[token_ids]
-    positions = arange(len(token_ids))
-    for block in model.blocks:
-        x = x + block.attention(block.attention_norm(x), positions)
-        x = x + block.mlp(block.mlp_norm(x))
-    return model.final_norm(x) @ model.unembedding
-```
+{{python:forward}}
 
-here's the generation loop in pseudocode. the model returns logits at each input position, so take the last row to pick the next token. append that token and repeat.
+here's the generation loop without a cache. the model returns logits at each input position, so take the last row to pick the next token. append that token and repeat.
 
-```python
-tokens = list(tokenize(prompt))
-
-for _ in range(max_new_tokens):
-    logits = forward(model, tokens)
-    next_token = choose_token(logits[-1])
-    tokens.append(next_token)
-```
+{{python:uncached}}
 
 ### what happens when we run it twice?
 
@@ -124,25 +107,12 @@ what if we saved the keys and values from the first pass? now we only have to pr
 
 {{cache-comparison}}
 
-each layer has its own kv cache. if we're using rope, we save the keys after rotation, and the next token uses its actual position in the sequence. here's what changes in one attention head. the same logic runs at every layer.
+each layer has its own kv cache. if we're using rope, we save the keys after rotation, and the next token uses its actual position in the sequence. here's a PyTorch reference for one head. it takes projected queries, keys, and values and returns the updated cache alongside the attention output.
 
-```python
-def attention(x, weights, cache=None):
-    start = 0 if cache is None else len(cache.keys)
-    positions = arange(start, start + len(x))
-
-    q = rope(x @ weights.q, positions)
-    k = rope(x @ weights.k, positions)
-    v = x @ weights.v
-
-    if cache is not None:
-        cache.append(k, v)
-        k, v = cache.keys, cache.values
-
-    scores = (q @ k.T) / sqrt(q.shape[-1])
-    allowed = arange(len(k))[None, :] <= positions[:, None]
-    probabilities = softmax(where(allowed, scores, -inf), axis=-1)
-    return probabilities @ v
-```
+{{python:attention}}
 
 on the first pass, the input is the whole prompt and each cache is empty. on each later pass, feed in just the token you picked and keep the same caches. at length $T$, you're now computing one score row of width $T$ per head each time. you still read the old keys and values, but you no longer run the old tokens through the model again.
+
+for a real model, the generation loop passes the model's own cache back on the next call. the attention mask still covers the entire sequence, including the cached positions.
+
+{{python:cached}}

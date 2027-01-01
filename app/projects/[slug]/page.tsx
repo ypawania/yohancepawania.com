@@ -29,23 +29,27 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
 
   const isTransformer = slug === "transformer-linear-algebra";
+  const heading = (
+    <>
+      <Link className="back-link" href="/projects">← all projects</Link>
+      <header className={isTransformer ? "transformer-heading" : undefined}>
+        <h1 className="page-title">{project.title}</h1>
+        <p className="page-intro">{project.description}</p>
+      </header>
+    </>
+  );
 
   return (
     <div className={isTransformer ? "site-shell transformer-shell" : "site-shell"}>
       <SiteHeader current="projects" />
       <main className="page-content">
-        <Link className="back-link" href="/projects">← all projects</Link>
-        <header className={isTransformer ? "transformer-heading" : undefined}>
-          <h1 className="page-title">{project.title}</h1>
-          <p className="page-intro">{project.description}</p>
-        </header>
         {isTransformer ? (
-          <TransformerWriteUp />
+          <TransformerWriteUp heading={heading} footer={<SiteFooter />} />
         ) : (
-          <p className="writing-empty">Writeup coming soon.</p>
+          <>{heading}<p className="writing-empty">Writeup coming soon.</p></>
         )}
       </main>
-      <SiteFooter />
+      {!isTransformer && <SiteFooter />}
     </div>
   );
 }
